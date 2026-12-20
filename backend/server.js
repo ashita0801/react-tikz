@@ -216,66 +216,40 @@ Template:
 
 // Generate PDF from TikZ code
 app.post('/generate-pdf', async (req, res) => {
-    const { tikzCode } = req.body;
-    
-    if (!tikzCode) {
-        return res.status(400).json({ error: 'No TikZ code provided' });
-    }
+  const { tikzCode } = req.body;
+  if (!tikzCode) {
+    return res.status(400).json({ error: 'No TikZ code provided' });
+  }
 
-    try {
-        // Ensure the temp directory exists and is empty
-        const tempDir = 'temp';
-        await fs.ensureDir(tempDir);
-        // Clean up old files
-        const files = await fs.readdir(tempDir);
-        await Promise.all(
-            files.map(file => fs.remove(`${tempDir}/${file}`))
-        );
-        // Directory already ensured by fs.ensureDir above
-        
-        const tempFilePath = `${tempDir}/flowchart_${Date.now()}`;
-        fs.writeFileSync(`${tempFilePath}.tex`, tikzCode);
+  const tempDir = path.join(__dirname, 'temp');
+  const tempFilePath = path.join(tempDir, `flowchart_${Date.now()}`);
 
-        // Compile LaTeX to PDF
-        await new Promise((resolve, reject) => {
-            exec(`pdflatex -interaction=nonstopmode -output-directory ${tempDir} ${tempFilePath}.tex`, (error, stdout, stderr) => {
-                console.log('LaTeX compilation output:', stdout);
-                if (error) {
-                    console.error('LaTeX compilation error:', stderr);
-                    reject(error);
-                    return;
-                }
-                resolve();
-            });
-        });
+  try {
+    await fs.mkdir(tempDir, { recursive: true });
 
-        // Send the PDF file
-        res.setHeader('Content-Type', 'application/pdf');
-        res.setHeader('Content-Disposition', 'attachment; filename=flowchart.pdf');
-        const pdfStream = fs.createReadStream(`${tempFilePath}.pdf`);
-        pdfStream.pipe(res);
+    await fs.writeFile(`${tempFilePath}.tex`, tikzCode, 'utf8');
 
-        // Clean up temporary files
-        pdfStream.on('end', () => {
-            fs.unlinkSync(`${tempFilePath}.tex`);
-            fs.unlinkSync(`${tempFilePath}.pdf`);
-            // Clean up auxiliary files
-            ['aux', 'log'].forEach(ext => {
-                const auxFile = `${tempFilePath}.${ext}`;
-                if (fs.existsSync(auxFile)) {
-                    try {
-                        fs.unlinkSync(auxFile);
-                    } catch (error) {
-                        console.warn(`Warning: Could not delete auxiliary file ${auxFile}:`, error.message);
-                    }
-                }
-            });
-        });
+    // Compile LaTeX to PDF
+    await exec(
+      `pdflatex -interaction=nonstopmode -output-directory "${tempDir}" "${tempFilePath}.tex"`
+    );
 
-    } catch (error) {
-        console.error('Error generating PDF:', error);
-        res.status(500).json({ error: 'Failed to generate PDF' });
-    }
+    // Read and send the PDF
+    const pdfBuffer = await fs.readFile(`${tempFilePath}.pdf`);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'attachment; filename=flowchart.pdf');
+    res.send(pdfBuffer);
+  } catch (error) {
+    console.error('Error generating PDF:', error);
+    res.status(500).json({ error: 'Failed to generate PDF' });
+  } finally {
+    // Clean up temporary files
+    await Promise.all(
+      ['.tex', '.pdf', '.aux', '.log'].map(ext =>
+        fs.rm(`${tempFilePath}${ext}`, { force: true }).catch(() => {})
+      )
+    );
+  }
 });
 
 // Start server
