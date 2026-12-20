@@ -1,0 +1,8 @@
+{
+  "name": "react-tikz",
+  "compatibility_date": "2026-12-20",
+  "assets": {
+    "directory": "./build",
+    "not_found_handling": "single-page-application"
+  }
+}
