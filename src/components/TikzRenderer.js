@@ -60,17 +60,20 @@ const TikzRenderer = ({ tikzCode }) => {
     );
   }
 
+  const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgContent)}`;
+
   return (
     <div>
-      <div 
-        dangerouslySetInnerHTML={{ __html: svgContent }}
+      <div
         style={{
           backgroundColor: "white",
           padding: "10px",
           borderRadius: "5px",
           boxShadow: "0 2px 4px rgba(0,0,0,0.1)"
         }}
-      />
+      >
+        <img src={svgUrl} alt="Rendered TikZ diagram" style={{ maxWidth: "100%", height: "auto" }} />
+      </div>
     </div>
   );
 };
