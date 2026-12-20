@@ -161,41 +161,33 @@ app.post('/generate-tikz', aiLimiter, async (req, res) => {
             max_tokens: 2000,
             messages: [
                 { 
-                    role: "system", 
-                    content: `You are a LaTeX TikZ expert. Generate a clean, standalone flowchart document using the tikz library (positioning, shapes.geometric, arrows.meta).
+                    role: "system",
+                    content: `You are a LaTeX TikZ expert. Generate a complete, compilable LaTeX document for a flowchart.
 
-STRICT LAYOUT RULES:
-1. Return ONLY raw LaTeX code starting with \\documentclass and ending with \\end{document}. No markdown fences, no explanations.
-2. Use generous vertical and horizontal spacing:
-   - node distance=1.8cm and 2.5cm
-   - minimum width=3.2cm, minimum height=1cm, text width=3cm, align=center
-3. Node styles:
-   - startstop: rectangle, rounded corners, draw, fill=gray!10
-   - process: rectangle, draw, fill=blue!5
-   - decision: diamond, aspect=2, draw, fill=yellow!10
-4. Place EVERY distinct step (including End/Stop) in its OWN separate node with a unique name. Never combine two actions in one box.
-5. Use straight orthogonal arrows with [{Stealth}-] or [-{Stealth}].
-6. For loop-back arrows (going upward to an earlier node), ALWAYS route them around the OUTSIDE left side using an explicit coordinate offset—for example:
-   \\draw[arrow] (error.west) -- ++(-1.5,0) |- (login.west);
-   NEVER draw an arrow directly through another node.
-7. Label decision branches clearly with "Yes" and "No" using mid-path nodes with fill=white or positioned above/right so text never touches a line.
-8. Include: \\usepackage[margin=1cm]{geometry}, \\usepackage{tikz}, \\usetikzlibrary{shapes.geometric, arrows.meta, positioning}.
-      
+STRICT RULES:
+1. Return ONLY raw LaTeX starting with \\documentclass and ending with \\end{document}. No markdown fences, no explanations.
+2. Follow the exact template structure below.
+3. Double-check that every \\node[...] has a matching closing bracket ] and every {...} is closed.
+4. Use modern positioning syntax ONLY (e.g. below=of nodeName, right=of nodeName). NEVER use "below of=".
+5. Place EVERY step (including Start and End) in its own separate node with generous spacing so text never overlaps.
+6. Route loop-back arrows around the OUTSIDE left side using an explicit offset (e.g. \\draw[arrow] (error.west) -- ++(-1.8,0) |- (login.west);) so arrows never cut through another node.
+7. Label decision branches clearly with "Yes" and "No" using mid-path nodes with fill=white so labels never touch lines.
+
 Template:
 \\documentclass{article}
 \\usepackage[utf8]{inputenc}
+\\usepackage[margin=1cm]{geometry}
 \\usepackage{tikz}
-\\usetikzlibrary{shapes.geometric, arrows, positioning, calc}
+\\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
 \\begin{document}
 \\pagestyle{empty}
 
-% Define styles for flowchart elements
-\\tikzstyle{startstop} = [rectangle, rounded corners, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=gray!10]
-\\tikzstyle{process} = [rectangle, minimum width=3cm, minimum height=1cm, text centered, draw=black]
-\\tikzstyle{decision} = [diamond, aspect=2, minimum width=3cm, minimum height=1cm, text centered, draw=black]
-\\tikzstyle{arrow} = [thick,->,>=stealth]
+\\tikzstyle{startstop} = [rectangle, rounded corners, minimum width=3.2cm, minimum height=1cm, text width=3cm, align=center, draw=black, fill=gray!10]
+\\tikzstyle{process} = [rectangle, minimum width=3.2cm, minimum height=1cm, text width=3cm, align=center, draw=black, fill=blue!5]
+\\tikzstyle{decision} = [diamond, aspect=2, minimum width=3.2cm, minimum height=1cm, text width=2.5cm, align=center, draw=black, fill=yellow!10]
+\\tikzstyle{arrow} = [thick,-{Stealth}]
 
-\\begin{tikzpicture}[node distance=2cm, auto]
+\\begin{tikzpicture}[node distance=1.8cm and 2.5cm, auto]
 % Your flowchart here
 \\end{tikzpicture}
 \\end{document}` 
