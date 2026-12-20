@@ -45,7 +45,7 @@ const FlowchartGenerator = () => {
         
         try {
             const response = await axios.post(
-                "http://localhost:5000/generate-pdf",
+                "https://react-tikz.onrender.com/generate-pdf",
                 { tikzCode },
                 { responseType: 'blob' }
             );
