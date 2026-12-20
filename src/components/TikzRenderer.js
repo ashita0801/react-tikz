@@ -33,7 +33,7 @@ const TikzRenderer = ({ tikzCode }) => {
       } catch (error) {
         console.error('Error rendering TikZ:', error);
         if (error.message === "Failed to fetch") {
-          setError("Could not connect to the rendering server. Make sure the server is running on port 5000 and has LaTeX and pdf2svg installed.");
+          setError("Could not connect to the rendering server. Please try later.");
         } else {
           setError(error.message);
         }
