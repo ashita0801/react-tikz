@@ -133,16 +133,17 @@ app.post('/render-tikz', async (req, res) => {
     }
 });
 
-// Validate OpenAI API key
-const apiKey = process.env.OPENAI_API_KEY;
-if (!apiKey || apiKey === 'your_openai_api_key_here' || !apiKey.startsWith('sk-')) {
-    console.error('Invalid or missing OpenAI API key. Please set a valid API key in .env file.');
-    process.exit(1);
+// Validate xAI (Grok) API key
+const apiKey = process.env.XAI_API_KEY;
+if (!apiKey || !apiKey.startsWith('xai-')) {
+  console.error('Invalid or missing XAI_API_KEY. Please set it in Render Environment.');
+  process.exit(1);
 }
 
-// Initialize OpenAI
+// Initialize Grok via OpenAI-compatible SDK
 const openai = new OpenAI({
-    apiKey: apiKey
+  apiKey: apiKey,
+  baseURL: "https://api.x.ai/v1",
 });
 
 // Generate TikZ code using OpenAI
@@ -156,7 +157,7 @@ app.post('/generate-tikz', aiLimiter, async (req, res) => {
 
         // Call OpenAI API
         const completion = await openai.chat.completions.create({
-            model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
+            model: process.env.XAI_MODEL || "grok-3-mini",
             max_tokens: 2000,
             messages: [
                 { 
