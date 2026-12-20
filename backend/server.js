@@ -135,7 +135,7 @@ app.post('/render-tikz', async (req, res) => {
 
 // Validate xAI (Grok) API key
 const apiKey = process.env.XAI_API_KEY;
-if (!apiKey || !apiKey.startsWith('xai-')) {
+if (!apiKey || !apiKey.startsWith('gsk-')) {
   console.error('Invalid or missing XAI_API_KEY. Please set it in Render Environment.');
   process.exit(1);
 }
@@ -162,15 +162,25 @@ app.post('/generate-tikz', aiLimiter, async (req, res) => {
             messages: [
                 { 
                     role: "system", 
-                    content: `You are a LaTeX expert specializing in TikZ flowcharts. Generate a complete, compilable LaTeX document with TikZ code for flowcharts. 
+                    content: `You are a LaTeX TikZ expert. Generate a clean, standalone flowchart document using the tikz library (positioning, shapes.geometric, arrows.meta).
 
-For any given text description, create a logical flowchart that represents the described process or concept. Follow these rules:
-1. Use the exact template structure provided below
-2. Include all packages in the preamble
-3. Use proper TikZ syntax for nodes and arrows
-4. Ensure the flowchart is logically connected
-5. Add comments to explain the flowchart structure
-
+STRICT LAYOUT RULES:
+1. Return ONLY raw LaTeX code starting with \\documentclass and ending with \\end{document}. No markdown fences, no explanations.
+2. Use generous vertical and horizontal spacing:
+   - node distance=1.8cm and 2.5cm
+   - minimum width=3.2cm, minimum height=1cm, text width=3cm, align=center
+3. Node styles:
+   - startstop: rectangle, rounded corners, draw, fill=gray!10
+   - process: rectangle, draw, fill=blue!5
+   - decision: diamond, aspect=2, draw, fill=yellow!10
+4. Place EVERY distinct step (including End/Stop) in its OWN separate node with a unique name. Never combine two actions in one box.
+5. Use straight orthogonal arrows with [{Stealth}-] or [-{Stealth}].
+6. For loop-back arrows (going upward to an earlier node), ALWAYS route them around the OUTSIDE left side using an explicit coordinate offset—for example:
+   \\draw[arrow] (error.west) -- ++(-1.5,0) |- (login.west);
+   NEVER draw an arrow directly through another node.
+7. Label decision branches clearly with "Yes" and "No" using mid-path nodes with fill=white or positioned above/right so text never touches a line.
+8. Include: \\usepackage[margin=1cm]{geometry}, \\usepackage{tikz}, \\usetikzlibrary{shapes.geometric, arrows.meta, positioning}.
+      
 Template:
 \\documentclass{article}
 \\usepackage[utf8]{inputenc}
