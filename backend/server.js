@@ -114,7 +114,7 @@ app.post('/generate-tikz', async (req, res) => {
 
         // Call OpenAI API
         const completion = await openai.chat.completions.create({
-            model: "gpt-3.5-turbo",  // Using GPT-4 for better LaTeX generation
+            model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
             max_tokens: 2000,
             messages: [
                 { 
