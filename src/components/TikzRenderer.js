@@ -9,7 +9,7 @@ const TikzRenderer = ({ tikzCode }) => {
       if (!tikzCode) return;
 
       try {
-        const response = await fetch('https://react-tikz.onrender.com', {
+        const response = await fetch('https://react-tikz.onrender.com/render-tikz', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
