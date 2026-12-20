@@ -133,17 +133,17 @@ app.post('/render-tikz', async (req, res) => {
     }
 });
 
-// Validate xAI (Grok) API key
-const apiKey = process.env.XAI_API_KEY;
-if (!apiKey || !apiKey.startsWith('gsk-')) {
-  console.error('Invalid or missing XAI_API_KEY. Please set it in Render Environment.');
+// Validate Groq API key
+const apiKey = process.env.GROQ_API_KEY;
+if (!apiKey || !apiKey.startsWith('gsk_')) {
+  console.error('Invalid or missing GROQ_API_KEY. Please set it in Render Environment.');
   process.exit(1);
 }
 
-// Initialize Grok via OpenAI-compatible SDK
+// Initialize Groq via OpenAI-compatible SDK
 const openai = new OpenAI({
   apiKey: apiKey,
-  baseURL: "https://api.x.ai/v1",
+  baseURL: "https://api.groq.com/openai/v1",
 });
 
 // Generate TikZ code using OpenAI
@@ -157,7 +157,7 @@ app.post('/generate-tikz', aiLimiter, async (req, res) => {
 
         // Call OpenAI API
         const completion = await openai.chat.completions.create({
-            model: process.env.XAI_MODEL || "grok-3-mini",
+            model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
             max_tokens: 2000,
             messages: [
                 { 
