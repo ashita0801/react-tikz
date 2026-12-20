@@ -3,7 +3,21 @@ import React, { useEffect, useState } from "react";
 const TikzRenderer = ({ tikzCode }) => {
   const [svgContent, setSvgContent] = useState(null);
   const [error, setError] = useState(null);
+  const [svgUrl, setSvgUrl] = useState(null);
 
+  useEffect(() => {
+    if (!svgContent) {
+      setSvgUrl(null);
+      return;
+    }
+    const blob = new Blob([svgContent], { type: 'image/svg+xml' });
+    const url = URL.createObjectURL(blob);
+    setSvgUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [svgContent]);
+
+  if (!svgUrl) return null;
+  
   useEffect(() => {
     const renderTikz = async () => {
       if (!tikzCode) return;
@@ -72,7 +86,11 @@ const TikzRenderer = ({ tikzCode }) => {
           boxShadow: "0 2px 4px rgba(0,0,0,0.1)"
         }}
       >
-        <img src={svgUrl} alt="Rendered TikZ diagram" style={{ maxWidth: "100%", height: "auto" }} />
+        <img
+          src={svgUrl}
+          alt="Rendered TikZ diagram"
+          style={{ maxWidth: "100%", height: "auto", display: "block" }}
+        />
       </div>
     </div>
   );
