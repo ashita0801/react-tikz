@@ -74,8 +74,6 @@ const TikzRenderer = ({ tikzCode }) => {
     );
   }
 
-  const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgContent)}`;
-
   return (
     <div>
       <div
