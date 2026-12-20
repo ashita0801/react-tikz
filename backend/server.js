@@ -14,8 +14,50 @@ const app = express();
 const port = process.env.PORT || 5000;
 
 // Middleware
-app.use(cors());
-app.use(express.json());
+// 1. Basic security headers (no helmet package needed)
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.removeHeader('X-Powered-By');
+  next();
+});
+
+// 2. Restrict CORS to your Cloudflare frontend (+ localhost for local dev)
+const allowedOrigins = [
+  'https://react-tikz.ashitaphulwani2.workers.dev',
+  'http://localhost:3000',
+];
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  methods: ['GET', 'POST', 'OPTIONS'],
+  allowedHeaders: ['Content-Type'],
+}));
+
+// 3. Cap JSON payload size
+app.use(express.json({ limit: '100kb' }));
+
+// 4. Lightweight in-memory rate limiter for /generate-tikz (10 req/min per IP)
+const aiRequests = new Map();
+function aiLimiter(req, res, next) {
+  const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip;
+  const now = Date.now();
+  const windowMs = 60 * 1000;
+  const hits = (aiRequests.get(ip) || []).filter(t => now - t < windowMs);
+  if (hits.length >= 10) {
+    return res.status(429).json({ error: 'Too many requests, please wait a minute.' });
+  }
+  hits.push(now);
+  aiRequests.set(ip, hits);
+  next();
+}
 
 async function createTempFile(content, extension) {
   const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'tikz-'));
@@ -104,7 +146,7 @@ const openai = new OpenAI({
 });
 
 // Generate TikZ code using OpenAI
-app.post('/generate-tikz', async (req, res) => {
+app.post('/generate-tikz', aiLimiter, async (req, res) => {
     try {
         const { prompt } = req.body;
         
