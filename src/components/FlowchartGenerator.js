@@ -21,7 +21,7 @@ const FlowchartGenerator = () => {
         setTikzCode("");
 
         try {
-            const response = await axios.post("http://localhost:5000/generate-tikz", {
+            const response = await axios.post("https://react-tikz.onrender.com/generate-tikz", {
                 prompt: `Generate a TikZ code for the following flowchart: ${input}`,
             });
 
