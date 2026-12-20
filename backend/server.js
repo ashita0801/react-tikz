@@ -202,7 +202,7 @@ Template:
         });
 
         // Extract TikZ code from response
-        const tikzCode = completion.choices[0].message.content.trim();
+        const tikzCode = completion.choices[0].message.content.trim().replace(/\\+"/g, "'");
         console.log('Generated TikZ code:', tikzCode);
         
         // Verify the response contains required LaTeX elements
