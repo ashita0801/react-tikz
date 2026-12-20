@@ -158,7 +158,8 @@ app.post('/generate-tikz', aiLimiter, async (req, res) => {
         // Call OpenAI API
         const completion = await openai.chat.completions.create({
             model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
-            max_tokens: 2000,
+            max_tokens: 8000,
+            reasoning_effort: "low",
             messages: [
                 { 
                     role: "system",
