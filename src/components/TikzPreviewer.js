@@ -2,7 +2,6 @@ import React from "react";
 import TikzRenderer from "./TikzRenderer";
 import PropTypes from 'prop-types';
 import "katex/dist/katex.min.css";
-import { BlockMath } from "react-katex";
 
 /**
  * TikzPreviewer Component
